@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Information Portal</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3eafa;
+            margin: 0;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header {
+            background-color: #663399;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        button {
+            background-color: #663399;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            margin: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45206b;
+        }
+
+        #status {
+            color: #663399;
+            font-weight: bold;
+        }
+
+        #userContainer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .user-box {
+            background-color: white;
+            width: 250px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+            text-align: left;
+        }
+
+        .user-box h2 {
+            color: #663399;
+            border-bottom: 2px solid #d8bff0;
+            padding-bottom: 10px;
+        }
+
+        .user-box p {
+            color: #444;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 600px) {
+            .user-box {
+                width: 85%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>User Information Portal</h1>
+        <p>Fetch and Display User Details</p>
+    </header>
+
+    <button id="loadButton">Fetch Users</button>
+
+    <p id="status"></p>
+
+    <div id="userContainer"></div>
+
+    <script>
+
+        const button = document.getElementById("loadButton");
+
+        button.addEventListener("click", getUsers);
+
+        async function getUsers() {
+
+            const status = document.getElementById("status");
+            const container = document.getElementById("userContainer");
+
+            status.innerText = "Loading users...";
+            container.innerHTML = "";
+
+            button.disabled = true;
+
+            try {
+
+                const response = await fetch(
+                    "https://jsonplaceholder.typicode.com/users"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch user data");
+                }
+
+                const userData = await response.json();
+
+                userData.forEach(function(user) {
+
+                    const card = document.createElement("div");
+                    card.classList.add("user-box");
+
+                    const heading = document.createElement("h2");
+                    heading.textContent = user.name;
+
+                    const email = document.createElement("p");
+                    email.textContent = "Email: " + user.email;
+
+                    const phone = document.createElement("p");
+                    phone.textContent = "Phone: " + user.phone;
+
+                    card.appendChild(heading);
+                    card.appendChild(email);
+                    card.appendChild(phone);
+
+                    container.appendChild(card);
+
+                });
+
+                status.innerText = "Users fetched successfully!";
+
+            }
+
+            catch (error) {
+
+                status.innerText = "Error: " + error.message;
+
+            }
+
+            finally {
+
+                button.disabled = false;
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
